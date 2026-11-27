@@ -1,0 +1,9 @@
+{
+  "name": "codex-paper-reader-workspace",
+  "private": true,
+  "workspaces": ["plugins/Books are ladders for humanity's progress"],
+  "scripts": {
+    "start": "npm run start --workspace=codex-paper-reader",
+    "test": "npm run test --workspace=codex-paper-reader"
+  }
+}

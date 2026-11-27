@@ -1,0 +1,3 @@
+interface:
+  display_name: "Books are ladders for humanity's progress"
+  short_description: "自动导入本地 PDF，阅读带出处的解析，划线保存笔记并在侧栏继续问答"

@@ -1,0 +1,7 @@
+{
+  "name": "literature-tools",
+  "interface": { "displayName": "文献工具" },
+  "plugins": [
+    { "name": "paper-reader", "source": { "source": "local", "path": "./plugins/Books are ladders for humanity's progress" } }
+  ]
+}

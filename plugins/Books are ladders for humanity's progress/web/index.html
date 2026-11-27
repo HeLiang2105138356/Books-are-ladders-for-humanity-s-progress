@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Books are ladders for humanity's progress</title>
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.mjs"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-start">
+      <button id="library-button" class="button subtle" type="button" data-icon="back" data-i18n hidden>返回主页</button>
+      <a id="home-link" class="brand" href="/"><img src="/icon.svg" alt=""><span>Books are ladders for humanity's progress</span></a>
+    </div>
+    <div class="toolbar">
+      <button id="pdf-toggle" class="button subtle panel-toggle" type="button" data-icon="file" data-i18n aria-controls="pdf-pane" aria-pressed="false" hidden>原文 PDF</button>
+      <button id="chat-toggle" class="button subtle panel-toggle" type="button" data-icon="chat" data-i18n aria-controls="chat-pane" aria-pressed="false" hidden>AI 问答</button>
+      <button id="export-button" class="button" type="button" data-icon="download" data-i18n hidden>导出 Markdown</button>
+      <button id="analysis-settings" class="button" type="button" data-icon="settings" data-i18n aria-haspopup="dialog">设置</button>
+      <select id="language-select" class="language-select" aria-label="界面语言" data-i18n-label></select>
+      <label class="button primary import-button" for="file-input" data-icon="upload" data-i18n>导入 PDF</label>
+      <input id="file-input" class="sr-only" type="file" accept=".pdf,application/pdf" aria-label="导入 PDF" data-i18n-label>
+    </div>
+  </header>
+
+  <main id="library">
+    <label class="drop-zone" for="file-input" id="drop-zone">
+      <span class="upload-symbol" aria-hidden="true">↑</span>
+      <strong data-i18n>选择或拖入 PDF</strong>
+      <span class="drop-hint" data-i18n>支持可选中文字的 PDF</span>
+      <span id="import-destination" class="drop-hint" hidden></span>
+      <span id="import-progress" class="inline-progress" role="status" hidden>
+        <span class="progress-spinner" aria-hidden="true"></span>
+        <span data-i18n>正在读取 PDF…</span>
+      </span>
+    </label>
+    <section id="library-section">
+      <div class="library-heading">
+        <h2 data-i18n>文献库</h2>
+        <div class="library-actions">
+          <button id="show-trash" class="button subtle" type="button" data-icon="trash" data-i18n hidden>最近删除</button>
+          <button id="create-folder" class="button" type="button" data-icon="folder-plus" data-i18n>新建文件夹</button>
+        </div>
+      </div>
+      <div id="library-entries"></div>
+      <p id="library-empty" class="subtext" data-i18n hidden>此文件夹为空。</p>
+    </section>
+  </main>
+
+  <main id="reader" hidden>
+    <aside id="section-index" class="index">
+      <div class="index-heading" data-i18n>目录</div>
+      <nav id="section-list" aria-label="章节目录" data-i18n-label></nav>
+      <label id="versions-label" class="version-picker" hidden><span data-i18n>解析版本</span> <select id="versions"></select></label>
+    </aside>
+    <div id="index-divider" class="pane-divider" role="separator" aria-orientation="vertical" tabindex="0" aria-label="调整目录栏宽度" data-i18n-label hidden></div>
+    <div id="reading-pane" class="reading-pane">
+      <article id="reading-article">
+        <header class="article-header">
+          <div id="paper-meta"></div>
+          <h1 id="paper-title" tabindex="-1"></h1>
+        </header>
+        <div id="mode-bar" class="mode-bar" aria-label="阅读方式" data-i18n-label hidden>
+          <button type="button" data-mode="reading" data-i18n>全文解析</button>
+          <button type="button" data-mode="figures" data-i18n>图片解析</button>
+          <button type="button" data-mode="translation" data-i18n>全文翻译</button>
+          <button type="button" data-mode="notes"><span data-i18n>笔记与标记</span> <span id="note-count"></span></button>
+        </div>
+        <div id="reading-body"></div>
+      </article>
+    </div>
+    <div id="pdf-divider" class="pane-divider" role="separator" aria-orientation="vertical" tabindex="0" aria-label="调整 PDF 原文栏宽度" data-i18n-label hidden></div>
+    <aside id="pdf-pane" class="pdf-pane" aria-label="PDF 原文" data-i18n-label hidden>
+      <header>
+        <strong data-i18n>PDF 原文</strong>
+        <div class="pdf-controls">
+          <details id="pdf-view-options">
+            <summary class="icon-button" data-icon="view" aria-label="PDF 显示设置" data-i18n-label></summary>
+            <div class="pdf-view-menu">
+              <fieldset>
+                <legend data-i18n>滚动方式</legend>
+                <button type="button" data-pdf-flow="continuous" data-i18n>连续滚动</button>
+                <button type="button" data-pdf-flow="paged" data-i18n>逐页翻阅</button>
+              </fieldset>
+              <fieldset>
+                <legend data-i18n>页面旋转</legend>
+                <button id="pdf-rotate-right" type="button" data-i18n>顺时针</button>
+                <button id="pdf-rotate-left" type="button" data-i18n>逆时针</button>
+              </fieldset>
+              <fieldset>
+                <legend data-i18n>页面布局</legend>
+                <button type="button" data-pdf-columns="1" data-i18n>单页</button>
+                <button type="button" data-pdf-columns="2" data-i18n>双页</button>
+              </fieldset>
+            </div>
+          </details>
+          <button id="pdf-close" type="button" class="icon-button" aria-label="关闭原文" data-icon="close" data-i18n-label>×</button>
+        </div>
+      </header>
+      <div class="pdf-tools">
+        <div class="pdf-controls">
+          <button id="pdf-previous" type="button" class="icon-button" data-icon="previous" aria-label="上一页" data-i18n-label disabled></button>
+          <input id="pdf-page-input" type="text" inputmode="numeric" maxlength="4" aria-label="跳转到 PDF 页码" data-i18n-label disabled>
+          <span id="pdf-page-count"></span>
+          <button id="pdf-next" type="button" class="icon-button" data-icon="next" aria-label="下一页" data-i18n-label disabled></button>
+        </div>
+        <div class="pdf-controls">
+          <button id="pdf-zoom-out" type="button" class="icon-button" data-icon="minus" aria-label="缩小 PDF" data-i18n-label disabled></button>
+          <select id="pdf-zoom" aria-label="PDF 缩放倍率" data-i18n-label>
+            <option value="fit-width" data-i18n>适合宽度</option>
+            <option value="fit-page" data-i18n>适合页面</option>
+          </select>
+          <button id="pdf-zoom-in" type="button" class="icon-button" data-icon="plus" aria-label="放大 PDF" data-i18n-label disabled></button>
+        </div>
+      </div>
+      <div id="pdf-scroll" tabindex="0" aria-label="PDF 页面" data-i18n-label>
+        <p id="pdf-status" role="status" hidden></p>
+        <div id="pdf-pages"></div>
+      </div>
+    </aside>
+    <div id="chat-divider" class="pane-divider" role="separator" aria-orientation="vertical" tabindex="0" aria-label="调整 AI 问答栏宽度" data-i18n-label hidden></div>
+    <aside id="chat-pane" class="chat-pane" aria-labelledby="chat-heading" hidden>
+      <header class="chat-pane-header">
+        <h2 id="chat-heading" data-i18n>AI 问答</h2>
+        <button id="chat-close" class="icon-button" type="button" aria-label="关闭 AI 问答" data-icon="close" data-i18n-label>×</button>
+      </header>
+      <div id="chat-log" class="chat-log" role="log" aria-label="聊天记录" data-i18n-label tabindex="0"></div>
+      <form id="chat-form" class="chat-form">
+        <div id="chat-quotes" class="chat-quotes" hidden>
+          <div class="chat-quote-heading" data-i18n>已引用</div>
+          <div id="chat-quote-list" class="chat-quote-list"></div>
+        </div>
+        <textarea id="chat-input" rows="3" maxlength="2400" required aria-label="关于这篇文献的问题" data-i18n-label></textarea>
+        <div class="chat-form-actions">
+          <button id="chat-send" class="button primary" type="submit" data-icon="send" data-i18n>发送</button>
+        </div>
+      </form>
+      <footer id="chat-usage" class="chat-usage" aria-label="问答状态" data-i18n-label>
+        <div class="chat-usage-bar">
+          <div id="chat-usage-metrics" class="chat-usage-metrics" role="status" aria-atomic="true"></div>
+          <details id="chat-usage-disclosure" class="chat-usage-disclosure">
+            <summary id="chat-usage-toggle"></summary>
+            <div id="chat-usage-details" class="chat-usage-details"></div>
+          </details>
+        </div>
+      </footer>
+    </aside>
+  </main>
+
+  <div id="source-popover" role="region" aria-label="原文出处" class="popover" data-i18n-label hidden></div>
+  <div id="note-preview" class="popover" role="tooltip" hidden></div>
+  <div id="selection-popover" role="region" aria-label="选区操作" class="popover" data-i18n-label hidden></div>
+  <div id="library-context-menu" class="library-context-menu" role="menu" hidden></div>
+  <div id="toast" role="status" hidden></div>
+  <div id="action-tooltip" class="action-tooltip" aria-hidden="true" hidden></div>
+
+  <dialog id="prompt-dialog" aria-labelledby="prompt-heading">
+    <form id="prompt-form">
+      <header class="dialog-heading">
+        <h2 id="prompt-heading" data-i18n>设置</h2>
+        <button id="prompt-close" class="icon-button" type="button" data-icon="close" aria-label="关闭设置" data-i18n-label>×</button>
+      </header>
+      <div class="prompt-label-row">
+        <div class="prompt-label-copy">
+          <label class="settings-label" for="analysis-prompt" data-i18n>解析提示词</label>
+          <p id="prompt-help" class="subtext" data-i18n>设置解析的语言、重点和写法。保存后用于新生成的解析。</p>
+        </div>
+        <button id="prompt-reset" class="icon-button" type="button" data-icon="restore" data-i18n>恢复默认提示词</button>
+      </div>
+      <textarea id="analysis-prompt" aria-describedby="prompt-help" rows="7" required></textarea>
+      <section class="source-settings">
+        <label class="settings-switch-row">
+          <span class="settings-label" data-i18n>解析显示出处</span>
+          <input id="analysis-show-sources" class="settings-switch" type="checkbox" role="switch" aria-describedby="source-setting-help" checked>
+        </label>
+        <p id="source-setting-help" class="subtext" data-i18n>开启后显示原文出处，并在生成解析时自动添加以下要求。</p>
+        <blockquote id="source-prompt" class="excerpt"></blockquote>
+      </section>
+      <p id="prompt-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="prompt-save" class="button primary" type="submit" data-icon="check" data-i18n>保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="library-dialog" aria-labelledby="library-dialog-title">
+    <form id="library-form">
+      <h2 id="library-dialog-title"></h2>
+      <p id="library-subject" class="subtext" hidden></p>
+      <label id="folder-name-label"><span data-i18n>文件夹名称</span>
+        <input id="folder-name" type="text" maxlength="80" autocomplete="off">
+      </label>
+      <label id="folder-parent-label"><span data-i18n>目标文件夹</span>
+        <select id="folder-parent"></select>
+      </label>
+      <p id="library-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="library-cancel" class="button subtle" type="button" data-icon="close" data-i18n>取消</button>
+        <button id="library-save" class="button primary" type="submit" data-icon="check" data-i18n>保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="bibliography-dialog" aria-labelledby="bibliography-heading">
+    <form id="bibliography-form">
+      <h2 id="bibliography-heading" data-i18n>编辑文献信息</h2>
+      <label><span data-i18n>文献名称</span><input name="title" maxlength="500"></label>
+      <label><span data-i18n>作者</span><input name="authors" maxlength="500"></label>
+      <label><span data-i18n>出版物</span><input name="publication" maxlength="500"></label>
+      <label><span data-i18n>作品类目</span><input name="type" maxlength="500"></label>
+      <label><span data-i18n>年份</span><input name="year" inputmode="numeric" maxlength="4" pattern="[12][0-9]{3}"></label>
+      <p id="bibliography-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="bibliography-cancel" class="button subtle" type="button" data-icon="close" data-i18n>取消</button>
+        <button id="bibliography-save" class="button primary" type="submit" data-icon="check" data-i18n>保存</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="trash-dialog" aria-labelledby="trash-heading">
+    <header class="popover-head">
+      <h2 id="trash-heading" data-i18n>最近删除</h2>
+      <button id="trash-close" class="icon-button" aria-label="关闭最近删除" data-icon="close" data-i18n-label type="button">×</button>
+    </header>
+    <div id="trash-items"></div>
+    <p id="trash-empty" class="subtext" data-i18n hidden>没有最近删除的项目。</p>
+    <p id="trash-error" class="error" role="alert" hidden></p>
+  </dialog>
+
+  <dialog id="export-dialog" aria-labelledby="export-heading">
+    <form id="export-form">
+      <header class="dialog-heading">
+        <h2 id="export-heading" data-i18n>导出 Markdown</h2>
+        <button id="export-close" class="icon-button" type="button" data-icon="close" aria-label="关闭导出窗口" data-i18n-label>×</button>
+      </header>
+      <fieldset id="export-contents" class="export-group">
+        <legend data-i18n>导出内容</legend>
+        <label><input type="checkbox" name="content" value="analysis"> <span data-i18n>全文解析</span></label>
+        <label><input type="checkbox" name="content" value="figures"> <span data-i18n>图片解析</span></label>
+        <label><input type="checkbox" name="content" value="translation"> <span data-i18n>全文翻译</span></label>
+      </fieldset>
+      <fieldset class="export-group">
+        <legend data-i18n>附加内容</legend>
+        <label><input type="checkbox" id="export-notes"> <span data-i18n>包含笔记</span></label>
+        <label><input type="checkbox" id="export-highlights"> <span data-i18n>包含高亮</span></label>
+        <label><input type="checkbox" id="export-styles"> <span data-i18n>包含文字样式</span></label>
+      </fieldset>
+      <p id="export-bundle-hint" class="subtext" hidden></p>
+      <p id="export-error" class="error" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="export-save" class="button primary" type="submit" data-icon="download" data-i18n>下载 Markdown</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

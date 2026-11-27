@@ -1,0 +1,12 @@
+{
+  "name": "paper-reader",
+  "version": "0.2.12",
+  "description": "在 Codex 中精读 PDF，回查原文、划线记笔记并就地追问。",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Books are ladders for humanity's progress",
+    "shortDescription": "在 Codex 中核对出处、记笔记并接着问",
+    "developerName": "Literature Tools",
+    "category": "Productivity"
+  }
+}
