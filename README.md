@@ -1,56 +1,78 @@
 # Books are ladders for humanity's progress
 
-导入可选中文字的 PDF，在 Codex 内置浏览器中查看解析，使用左侧目录跳转章节，悬停核对原文，划线保存笔记或高亮。右侧「AI 问答」使用现有 Codex 登录。每篇文献有一段独立的本地对话，重开后可以继续。导出 Markdown 时可附上笔记、高亮和文字样式。
+English · [简体中文](README.zh-CN.md)
 
-全文解析、图片解析和全文翻译共用右侧「AI 问答」。选中文字后，在选区菜单点击「引用选中文字」，可以把多个页面的选区加入同一个问题。高亮有 11 种颜色，文字样式可以叠加。带笔记的文字默认以黄色高亮，悬停可预览笔记，点击可编辑。「笔记与标记」中的三个栏目默认展开。
+## What it does
 
-在 AI 问答输入框按 Enter 发送，按 Shift+Enter 换行。发送后，问题会立即出现在对话中，回答生成期间会显示等待动画。
+A Codex plugin for reading research papers. Import a PDF, read a structured analysis alongside the original, and jump from a claim to the page it cites. Highlight passages, save notes, and ask Codex questions in a separate conversation for each paper. The reader also explains figures, translates the paper, and exports your reading material to Markdown.
 
-Codex 回复按 Markdown 显示，包含标题、粗体、斜体、列表、引用和代码块。历史回复打开后也会显示这些样式。
+## Installation
 
-AI 问答先根据问题、对话和已引用的文字判断是否需要查 PDF。通用问题无需发送原文，指定选区可只查附近，核查整篇论文时会阅读原文文字层，长文分批检查并汇总可核对的出处。仅有扫描图像的内容需要先做 OCR，文字层缺失的公式和图表可能无法通过此问答流程核实。
+1. Install Node.js 22.13 or newer with npm, and a Codex CLI version that supports `codex plugin`. Run `codex login` on the computer that will run the reader to enable AI features.
+2. Clone this repository or download and extract its source ZIP. Use the root folder containing `README.md` and `.agents/`.
+3. Register the local marketplace and install the plugin. Replace the placeholder with the absolute path to that root folder.
 
-AI 问答侧栏底部的「上下文」用本篇问答已记录的累计输入和输出 token 除以当前模型的完整窗口，比例可以超过 100%。「本轮」显示最近一次问答的 token 合计。缺失的数据用「—」表示。点击眼睛图标可查看原文读取范围和详细用量。
+   ```sh
+   codex plugin marketplace add "<absolute path to this repository>"
+   codex plugin add paper-reader@literature-tools
+   ```
 
-在阅读页左右拖动分隔线，可以调整目录、解析、PDF 原文和 AI 问答的宽度。也可用 Tab 聚焦分隔线，再按左右方向键调整。阅读器会记住每种面板组合的宽度。
+   After registering the marketplace, you can also install **Books are ladders for humanity's progress** from **文献工具** (`literature-tools`) in Codex Desktop.
 
-PDF 原文工具栏支持输入页码跳转、前后翻页和缩放。鼠标停在 PDF 页面上时，按住 Ctrl 滚动滚轮也能调整倍率。打开「PDF 显示设置」可切换连续滚动或逐页翻阅、单页或双页，并将 PDF 顺时针或逆时针旋转 90°。打开 PDF 原文后，悬停解析中的「出处」会按行框出原文，点击可跳到对应位置。
+4. In a Codex chat, say **“Use Books are ladders for humanity's progress to read this PDF.”** Attach a PDF or provide its local path. Codex installs missing dependencies, starts or reuses the local reader, and imports the file. Ask it to open the reader without a file to browse the library. Codex Desktop can use its built-in browser, and the launcher also returns a link for a regular browser.
 
-首页「文献库」支持创建多级文件夹。点击文件夹会在列表内展开，在当前文件夹导入的 PDF 会直接归档。右键论文可以打开、移动或删除，右键文件夹可以展开、重命名、移动或删除。已删除的项目可从「最近删除」恢复。右上角的语言下拉列表目前提供简体中文和 English。
+The first launch may need internet access to install dependencies. The reader can start before you sign in. If an AI feature asks you to sign in, run `codex login` and retry.
 
-文献库显示文献名称、作者、出版物、作品类目和年份。右键选择「编辑文献信息」可以补录或修正。生成正文解析时也会检查论文中的插图、曲线、流程图和照片，使用原图和图注生成「图片解析」。每张图可按页码定位到原 PDF。已导入的旧文献可在「图片解析」里单独生成。重试会沿用已完成的图，并对同页中待补的图发送单独裁片。
+## Main features
 
-打开「全文翻译」后，点击「翻译全文」即可按当前界面语言生成译文。译文按 PDF 页码排列，保留参考文献原文和原图。导出 Markdown 时可以同时勾选「全文解析」「图片解析」「全文翻译」。多选结果和随附图片会打包到同一个 ZIP。
+Use the language menu in the upper-right corner to choose **English** or **简体中文**.
 
-## 安装并从 Codex 调用
+### Import and organize papers
 
-在要使用的电脑上安装 Node.js 22.13 或更新版本，并在 Codex CLI 中登录自己的 ChatGPT 账号。把本项目放在本地，从桌面端的「文献工具」插件目录安装 **Books are ladders for humanity's progress**。也可以通过支持插件命令的 Codex CLI 一次性安装。
+- Choose **Import PDF** or drop a file onto the library. Import starts analysis in the background. Open the paper when **Generating analysis** clears, or use **Retry analysis** if needed.
+- Create nested folders with **New folder**. Imports go into the selected folder. Right-click an entry to move it or edit its bibliographic details. Restore deleted entries from **Recently deleted**.
+- Use PDFs with selectable text, up to 150 pages and 50 MB. Run OCR on scanned PDFs before importing them.
 
-    codex plugin marketplace add "本项目根目录的绝对路径"
-    codex plugin add paper-reader@literature-tools
+### Read the analysis and check sources
 
-安装后在 Codex 对话中说「使用 Books are ladders for humanity's progress 帮我阅读这份 PDF」，并附上 PDF 或指定文件路径。Codex 会按需安装依赖、启动或复用本地服务，并自动导入指定 PDF。没有指定 PDF 时会打开文献库。桌面端可以直接用内置浏览器，CLI 对话会提供可在普通浏览器打开的本地链接。
+- Open **Full analysis** and use **Contents** to jump between sections. Open **PDF** from the top bar to read the original alongside the analysis.
+- Hover over a **Source** label to preview the excerpt. Click it to jump to the corresponding place in the PDF and highlight the cited lines. Move the pointer away to clear the highlight.
+- Use the PDF toolbar to jump to a page and zoom. In **PDF view settings**, you can rotate pages and switch between continuous and page-by-page scrolling or single- and two-page layouts. Hold Ctrl while scrolling over the PDF to zoom. Drag the dividers to resize the panes, or focus a divider and use the arrow keys.
 
-导入后会在后台生成解析。文献库会显示「正在生成解析」，完成后即可打开。生成失败或本地服务重启中断时，可以在列表中重试。PDF 支持最多 50 MB、150 页。扫描件需要先转换为可选中文字的 PDF。
+### Highlight, take notes, and ask Codex
 
-Codex CLI 未登录时，生成解析、翻译或回答会明确提示登录。按提示在终端运行 `codex login`，即可在原处重试。
+- Select text in **Full analysis**, **Figure analysis**, or **Full translation**. Use the selection menu to add a note, choose a highlight color, or apply text styles.
+- Hover over a passage with a note to preview it. Open **Notes and annotations** to browse your notes and click one to return to its passage.
+- Open **AI chat** from the top bar. Ask a question directly, or choose **Quote selection** for one or more passages before sending. Press Enter to send and Shift+Enter for a new line. The conversation is saved per paper, and replies render in Markdown.
+- When a question needs evidence, Codex receives relevant text from the PDF. For a paper-wide check it can review the text layer in batches. Scanned passages and formulas that are missing from the text layer may need to be checked in the original PDF.
+- At the bottom of the chat, **Turn** shows the latest token total. **Context** compares the paper's cumulative recorded usage with the model's full context window, so the ratio can exceed 100%. Select the eye icon for details.
 
-右上角的「设置」图标可以修改解析语言、关注点和写法，也可恢复默认提示词。「解析显示出处」默认开启，开启时自动加入「每条需要证据的内容尽量附 1–3 个出处。」并显示解析中的原文出处。关闭后隐藏出处，后续生成的解析也会留空出处字段。
+### Explain figures and translate the paper
 
-## 从源码启动
+- Open **Figure analysis** to see what each detected figure shows and where it appears in the PDF. Choose **Analyze figures** for existing papers if needed. A retry processes the pending figures.
+- Open **Full translation** and choose **Translate full paper**. The target language follows the interface language. The translation is organized by PDF page and retains the original figures and references.
 
-开发时可以在项目根目录运行 `npm ci` 和 `npm start`，在浏览器打开 `http://127.0.0.1:47328/`。如果本机 WebSocket 反复重连，可以在启动服务的环境里设置 `PAPER_READER_HTTPS=1`，使用同一个 Codex 登录通过 HTTPS 连接。
+### Export Markdown
 
-## 文件和记录
+Open **Export Markdown** and select any generated **Full analysis**, **Figure analysis**, or **Full translation**. Choose whether to include notes, highlights, and text styles, then select **Download Markdown**. Multiple selections or exports with images are bundled in a ZIP.
 
-从已安装的插件独立启动时，PDF、解析、笔记、高亮、问答和自定义提示词保存在用户主目录的 `.paper-reader/`。从源码项目启动时，使用项目内的 `.paper-reader/`。两种方式都能用 `PAPER_READER_DATA` 指定数据目录。重开后可查看已保存的解析和笔记，并在该文献的 AI 问答侧栏接着提问。生成或提问时，服务通过 Codex CLI 将论文提取文字或相关选区上下文交给模型。相同 PDF 按文件内容识别。重新生成解析会创建新版本，旧版记录可在目录底部的版本选择器中重开。
+## Settings and local data
 
-## 测试
+- Open **Settings** to set the language, focus, and writing style for new analyses or restore the default prompt. **Show sources in analysis** is enabled by default and asks Codex for one to three citations where evidence is needed. Regenerating an analysis creates a new version. The version selector in the contents pane opens earlier versions.
+- The reader saves PDFs, analyses, notes, highlights, chat history, and settings in `.paper-reader/`. The folder is in the project when running from source and in your home directory when launching the installed plugin independently. Set `PAPER_READER_DATA` to choose another location.
+- AI requests are processed through your local Codex CLI session. Depending on the operation, Codex receives extracted text, quoted passages, chat context, or figure images.
 
-    npm test
+## Run from source
 
-自动化测试使用固定模型响应，验证导入后自动生成、生成期间的阅读限制、提示词保存与应用、PDF 文本提取、出处校验、本地存档和续问、版本及 Markdown 导出。
+```sh
+npm ci
+npm start
+```
 
-## 许可证
+Open [the local reader](http://127.0.0.1:47328/) in your browser. Run `npm test` from the repository root to check the import, analysis, annotations, chat, and export flows with fixed model responses.
 
-本项目以 [MIT License](LICENSE) 发布。
+If your Codex connection repeatedly fails over WebSockets, set `PAPER_READER_HTTPS=1` before starting the reader to use HTTPS with the same login.
+
+## License
+
+This project is licensed under the [MIT License](LICENSE). Copyright © 2026 HeLiang2105138356. Third-party dependencies are distributed under their respective licenses.
