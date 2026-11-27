@@ -1,3 +1,5 @@
+import { hasArea, rectangleKey, repairTextRectangles } from './pdf-geometry.mjs';
+
 export const pdfZoomLevels = [25, 33, 50, 67, 75, 100, 125, 150, 200, 250, 300, 400];
 
 export function rotatePdfRect([x, y, width, height], rotation) {
@@ -20,8 +22,8 @@ export function pdfLineRects(rects) {
   if (!rects?.length) return [];
   const lines = [];
   for (const rect of rects) {
+    if (!hasArea(rect)) continue;
     const [, top, , height] = rect;
-    if (rect[2] <= 0 || height <= 0) continue;
     const line = lines.find(({ guide: [, otherTop, , otherHeight] }) => {
       const overlap = Math.min(top + height, otherTop + otherHeight) - Math.max(top, otherTop);
       const centers = Math.abs(top + height / 2 - otherTop - otherHeight / 2);
@@ -69,6 +71,7 @@ export class PdfViewer {
   hide() {
     this.visible = false;
     this.destination = null;
+    this.previewOrigin = null;
     this.clearHighlight();
     for (const sheet of this.sheets) this.release(sheet);
   }
@@ -255,18 +258,39 @@ export class PdfViewer {
     }
   }
 
-  positionOnPage({ page, rects, y, scrollLeft }, guide) {
+  positionOnPage({ page, rects, y, scrollLeft, scrollTop }, guide) {
     const { node } = this.sheets[page - 1];
-    const bounds = enclosingPdfRect(rects);
+    const bounds = enclosingPdfRect(this.sourceRects({ page, rects }));
     const location = bounds && rotatePdfRect(bounds, this.rotation);
     const top = location?.[1] ?? y ?? 0;
     const offset = location || y !== undefined ? guide : 12;
-    this.scroll.scrollTop = node.offsetTop + node.offsetHeight * top - offset;
+    this.scroll.scrollTop = scrollTop ?? node.offsetTop + node.offsetHeight * top - offset;
     if (scrollLeft !== undefined) this.scroll.scrollLeft = scrollLeft;
     else if (this.scroll.scrollWidth > this.scroll.clientWidth) {
       const left = location?.[0] ?? 0;
       this.scroll.scrollLeft = node.offsetLeft + node.offsetWidth * left - 12;
     }
+  }
+
+  previewDestination() {
+    if (!this.previewPending) return;
+    const targets = this.evidence.flatMap((source) => {
+      const rects = this.sourceRects(source).filter(hasArea);
+      return this.sheets[source.page - 1] && rects.length ? [{ page: source.page, rects }] : [];
+    });
+    if (!targets.length) return;
+    this.previewPending = false;
+    const viewport = this.scroll.getBoundingClientRect();
+    for (const { page, rects } of targets) {
+      const sheet = this.sheets[page - 1].node.getBoundingClientRect();
+      if (sheet.width && sheet.height && rects.some((rect) => {
+        const [x, y, width, height] = rotatePdfRect(rect, this.rotation);
+        return sheet.left + x * sheet.width < viewport.right && sheet.left + (x + width) * sheet.width > viewport.left &&
+          sheet.top + y * sheet.height < viewport.bottom && sheet.top + (y + height) * sheet.height > viewport.top;
+      })) return;
+    }
+    this.previewOrigin ??= { page: this.activePage, scrollTop: this.scroll.scrollTop, scrollLeft: this.scroll.scrollLeft };
+    return targets[0];
   }
 
   update() {
@@ -278,7 +302,7 @@ export class PdfViewer {
     this.viewportWidth = width;
     this.viewportHeight = height;
     const changed = this.layoutDirty || scale !== this.scale;
-    const focus = this.destination ?? (changed ? this.anchor : null);
+    const focus = this.destination ?? this.previewDestination() ?? (changed ? this.anchor : null);
     if (focus && this.sheets[focus.page - 1]) this.activePage = focus.page;
     const currentSpread = this.spreads[this.spreadIndex(this.activePage)];
     for (const spread of this.spreads) spread.node.hidden = this.flow === 'paged' && spread !== currentSpread;
@@ -294,6 +318,7 @@ export class PdfViewer {
     }
     const guide = Math.min(72, height / 4);
     if (focus && this.sheets[focus.page - 1]) this.positionOnPage(focus, guide);
+    if (this.destination && this.previewPending) this.schedule();
     this.destination = null;
     const scrollTop = this.scroll.scrollTop;
     const line = scrollTop + guide;
@@ -362,8 +387,16 @@ export class PdfViewer {
   }
 
   reveal(source) {
+    this.previewPending = false;
+    this.previewOrigin = null;
     this.destination = source;
     this.highlight([source]);
+    this.schedule();
+  }
+
+  preview(sources) {
+    this.previewPending = true;
+    this.highlight(sources);
     this.schedule();
   }
 
@@ -372,13 +405,29 @@ export class PdfViewer {
     this.paintHighlight();
   }
 
+  sourceRects({ page, rects }) {
+    if (!rects?.length) return [];
+    const sheet = this.sheets[page - 1];
+    if (!sheet || !rects.some((rect) => !hasArea(rect))) return rects;
+    // Early imports saved zero-height boxes for fonts with missing ascent and descent.
+    // Match those boxes back to the original text items without changing any saved source IDs.
+    sheet.repairTask ??= sheet.page.getTextContent().then((text) => {
+      sheet.rectRepairs = repairTextRectangles(text, sheet.size);
+      if (this.sheets[page - 1] === sheet && this.evidence.some((source) => source.page === page)) {
+        this.paintHighlight();
+        this.schedule();
+      }
+    }).catch(() => {});
+    return sheet.rectRepairs ? rects.map((rect) => sheet.rectRepairs.get(rectangleKey(rect)) ?? rect) : rects;
+  }
+
   paintHighlight() {
     for (const mark of this.marks) mark.remove();
     this.marks = [];
-    for (const { page, rects } of this.evidence) {
-      const sheet = this.sheets[page - 1]?.node;
+    for (const source of this.evidence) {
+      const sheet = this.sheets[source.page - 1]?.node;
       if (!sheet) continue;
-      for (const bounds of pdfLineRects(rects)) {
+      for (const bounds of pdfLineRects(this.sourceRects(source))) {
         const [left, top, width, height] = rotatePdfRect(bounds, this.rotation);
         const box = document.createElement('div');
         box.className = 'pdf-evidence-box';
@@ -392,6 +441,12 @@ export class PdfViewer {
   }
 
   clearHighlight() {
+    this.previewPending = false;
+    if (this.previewOrigin) {
+      this.destination = this.previewOrigin;
+      this.previewOrigin = null;
+      this.schedule();
+    }
     this.highlight([]);
   }
 }

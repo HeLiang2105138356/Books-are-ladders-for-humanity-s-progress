@@ -9,6 +9,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { createReader } from '../server.mjs';
 import { answerPaper, codexLoginMessage } from '../reading.mjs';
 import { enclosingPdfRect, pdfLineRects, PdfViewer, rotatePdfRect } from '../web/pdf-viewer.mjs';
+import { hasArea, rectangleKey, repairTextRectangles, textRectangle } from '../web/pdf-geometry.mjs';
 import { annotationStyles, highlightColor, highlightColors } from '../web/highlights.mjs';
 import { figureParagraphId, translationParagraphId } from '../web/annotations.mjs';
 
@@ -101,6 +102,17 @@ test('Chat sends PDF text only when needed and reviews late pages of a long pape
   assert.equal(selection.pdf.mode, 'selection');
   assert.equal(selection.pdf.pages, 1);
   assert.equal(selection.usage.reportedCalls, 0);
+});
+
+test('Repairs stored zero-height citation boxes using the original text position', () => {
+  const viewport = { width: 200, height: 100, convertToViewportPoint: (x, y) => [x, 100 - y] };
+  const item = { str: 'Evidence', transform: [12, 0, 0, 12, 40, 30], width: 30, fontName: 'f1' };
+  const style = { ascent: 0, descent: 0 };
+  const corrected = textRectangle(item, viewport, style);
+  assert.ok(hasArea(corrected));
+  assert.ok(corrected[1] < .7 && corrected[1] + corrected[3] > .7);
+  const repairs = repairTextRectangles({ items: [item], styles: { f1: style } }, viewport);
+  assert.deepEqual(repairs.get(rectangleKey([.2, .7, .15, 0])), corrected);
 });
 
 test('Rotates normalized PDF citation bounds with the displayed page', () => {

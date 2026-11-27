@@ -36,7 +36,7 @@ Use the language menu in the upper-right corner to choose **English** or **ç®€ä½
 ### Read the analysis and check sources
 
 - Open **Full analysis** and use **Contents** to jump between sections. Open **PDF** from the top bar to read the original alongside the analysis.
-- Hover over a **Source** label to preview the excerpt. Click it to jump to the corresponding place in the PDF and highlight the cited lines. Move the pointer away to clear the highlight.
+- Hover over a **Source** label to preview the excerpt. When the PDF pane is open, the reader briefly brings the cited lines into view and highlights them. Moving the pointer away restores the prior PDF position. Click the label to stay at the cited location.
 - Use the PDF toolbar to jump to a page and zoom. In **PDF view settings**, you can rotate pages and switch between continuous and page-by-page scrolling or single- and two-page layouts. Hold Ctrl while scrolling over the PDF to zoom. Drag the dividers to resize the panes, or focus a divider and use the arrow keys.
 
 ### Highlight, take notes, and ask Codex
@@ -63,6 +63,10 @@ Open **Export Markdown** and select any generated **Full analysis**, **Figure an
 - AI requests are processed through your local Codex CLI session. Depending on the operation, Codex receives extracted text, quoted passages, chat context, or figure images.
 
 ## Run from source
+
+On Windows, double-click [Start Reader.cmd](Start%20Reader.cmd) in the project folder. It installs missing dependencies, starts or reuses the local service, and opens the library in your default browser. AI features use the account signed in through `codex login`.
+
+To start the service manually, run these commands from the project root.
 
 ```sh
 npm ci

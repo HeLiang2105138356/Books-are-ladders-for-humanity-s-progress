@@ -1226,7 +1226,7 @@ function bindSourceHighlight(control, sources) {
   function highlight() {
     if (!state.pdfOpen) return;
     highlightControl = control;
-    pdfViewer.highlight(sources);
+    pdfViewer.preview(sources);
   }
   control.addEventListener('pointerenter', (event) => {
     if (event.pointerType !== 'touch') highlight();

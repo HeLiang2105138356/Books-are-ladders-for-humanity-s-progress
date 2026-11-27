@@ -2,28 +2,9 @@ import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { cleanBibliography } from './bibliography.mjs';
+import { textRectangle } from './web/pdf-geometry.mjs';
 
 export const pdfRoot = dirname(createRequire(import.meta.url).resolve('pdfjs-dist/package.json'));
-
-function rectangle(item, viewport, style) {
-  const [a, b, c, d, x, y] = item.transform;
-  const advance = Math.hypot(a, b);
-  const height = Math.hypot(c, d);
-  if (!advance || !height || !item.width) return null;
-  const left = [a / advance * item.width, b / advance * item.width];
-  const ascent = style?.ascent ?? 0.85;
-  const descent = style?.descent ?? -0.2;
-  const vertices = [ascent, descent].flatMap((offset) => [
-    viewport.convertToViewportPoint(x + c * offset, y + d * offset),
-    viewport.convertToViewportPoint(x + c * offset + left[0], y + d * offset + left[1]),
-  ]);
-  const xs = vertices.map(([px]) => px / viewport.width);
-  const ys = vertices.map(([, py]) => py / viewport.height);
-  const clamp = (value) => Math.max(0, Math.min(1, value));
-  const leftEdge = clamp(Math.min(...xs));
-  const top = clamp(Math.min(...ys));
-  return [leftEdge, top, clamp(Math.max(...xs)) - leftEdge, clamp(Math.max(...ys)) - top];
-}
 
 export function readLines(content, viewport) {
   const lines = [];
@@ -38,7 +19,7 @@ export function readLines(content, viewport) {
   }
   for (const item of content.items) {
     if (!('str' in item)) continue;
-    const box = item.str.trim() && rectangle(item, viewport, content.styles[item.fontName]);
+    const box = item.str.trim() && textRectangle(item, viewport, content.styles[item.fontName]);
     if (box) {
       const sameLine = previous && Math.abs(previous[1] - box[1]) < Math.max(previous[3], box[3]) * 0.65;
       const horizontalGap = previous && box[0] - previous[0] - previous[2];

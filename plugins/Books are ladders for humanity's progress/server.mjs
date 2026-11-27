@@ -840,7 +840,8 @@ export function createReader({ dataDir = runtime, model } = {}) {
     if (request.method !== 'GET') throw new HttpError(404, '地址不存在。');
     const assets = { '/': 'index.html', '/app.mjs': 'app.mjs', '/style.css': 'style.css', '/icon.svg': 'icon.svg',
       '/annotations.mjs': 'annotations.mjs', '/highlights.mjs': 'highlights.mjs',
-      '/i18n.mjs': 'i18n.mjs', '/pdf-viewer.mjs': 'pdf-viewer.mjs', '/pane-layout.mjs': 'pane-layout.mjs' };
+      '/i18n.mjs': 'i18n.mjs', '/pdf-viewer.mjs': 'pdf-viewer.mjs', '/pdf-geometry.mjs': 'pdf-geometry.mjs',
+      '/pane-layout.mjs': 'pane-layout.mjs' };
     const asset = assets[path] && join(appRoot, 'web', assets[path]);
     const vendor = path.match(/^\/pdfjs\/((?:build\/pdf(?:\.worker)?\.mjs|(?:cmaps|standard_fonts|wasm|iccs)\/[\w.-]+))$/);
     const file = path === '/markdown-it.mjs' ? markdownBrowser : asset || (vendor && join(pdfRoot, vendor[1]));

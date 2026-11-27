@@ -133,14 +133,30 @@ async function importPdf(origin, file) {
   return { url: url.href, paper: { id, name, pages, ready, analysisStatus, folderId } };
 }
 
+async function openDefaultBrowser(url) {
+  const options = { windowsHide: true, stdio: ['ignore', 'ignore', 'inherit'] };
+  const browser = process.platform === 'win32'
+    ? spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command',
+      'Start-Process -FilePath $env:PAPER_READER_BROWSER_URL -ErrorAction Stop'], {
+      ...options, env: { ...process.env, PAPER_READER_BROWSER_URL: url },
+    })
+    : spawn(process.platform === 'darwin' ? 'open' : 'xdg-open', [url], options);
+  const [code] = await once(browser, 'exit');
+  if (code !== 0) throw new Error('无法打开默认浏览器。请访问 ' + url);
+}
+
 try {
   const [major, minor] = process.versions.node.split('.').map(Number);
   if (major < 22 || (major === 22 && minor < 13)) throw new Error('阅读器需要 Node.js 22.13 或更新版本。');
   if (!Number.isInteger(port) || port < 1 || port > 65535) throw new Error('PAPER_READER_PORT 必须是有效的端口。');
-  const file = await inputPdf(process.argv.slice(2));
+  const args = process.argv.slice(2);
+  const openBrowser = args[0] === '--browser';
+  const file = await inputPdf(openBrowser ? args.slice(1) : args);
   const origin = 'http://127.0.0.1:' + port;
   await ensureReader(origin);
-  console.log(JSON.stringify(file ? await importPdf(origin, file) : { url: origin + '/' }));
+  const result = file ? await importPdf(origin, file) : { url: origin + '/' };
+  console.log(JSON.stringify(result));
+  if (openBrowser) await openDefaultBrowser(result.url);
 } catch (error) {
   console.error(error.message);
   process.exitCode = 1;
