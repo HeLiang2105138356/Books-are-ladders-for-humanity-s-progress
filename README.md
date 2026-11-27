@@ -4,7 +4,7 @@ English · [简体中文](README.zh-CN.md)
 
 ## What it does
 
-A Codex plugin for reading research papers. Import a PDF, read a structured analysis alongside the original, and jump from a claim to the page it cites. Highlight passages, save notes, and ask Codex questions in a separate conversation for each paper. The reader also explains figures, translates the paper, and exports your reading material to Markdown.
+A Codex plugin for reading research papers. Finding Zotero hard to set up and use, or tired of paying separately for a paper reader? This plug-and-play reader uses your existing Codex allowance and is free to use with your Codex account. Import a PDF, read a structured analysis alongside the original, and jump from a claim to the page it cites. Highlight passages, save notes, and ask Codex questions in a separate conversation for each paper. The reader also explains figures, translates the paper, and exports your reading material to Markdown.
 
 ## Installation
 
