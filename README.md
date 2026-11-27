@@ -29,7 +29,7 @@ Use the language menu in the upper-right corner to choose **English** or **ç®€ä½
 
 ### Import and organize papers
 
-- Choose **Import PDF** or drop a file onto the library. Import starts analysis in the background. Open the paper when **Generating analysis** clears, or use **Retry analysis** if needed.
+- Choose **Import PDF** or drop a file onto the library. Import starts analysis in the background.
 - Create nested folders with **New folder**. Imports go into the selected folder. Right-click an entry to move it or edit its bibliographic details. Restore deleted entries from **Recently deleted**.
 - Use PDFs with selectable text, up to 150 pages and 50 MB. Run OCR on scanned PDFs before importing them.
 
@@ -43,13 +43,13 @@ Use the language menu in the upper-right corner to choose **English** or **ç®€ä½
 
 - Select text in **Full analysis**, **Figure analysis**, or **Full translation**. Use the selection menu to add a note, choose a highlight color, or apply text styles.
 - Hover over a passage with a note to preview it. Open **Notes and annotations** to browse your notes and click one to return to its passage.
-- Open **AI chat** from the top bar. Ask a question directly, or choose **Quote selection** for one or more passages before sending. Press Enter to send and Shift+Enter for a new line. The conversation is saved per paper, and replies render in Markdown.
+- Open **AI chat** from the top bar. Ask a question directly, or choose **Quote selection** for one or more passages before sending. The conversation is saved per paper, and replies render in Markdown.
 - When a question needs evidence, Codex receives relevant text from the PDF. For a paper-wide check it can review the text layer in batches. Scanned passages and formulas that are missing from the text layer may need to be checked in the original PDF.
 - At the bottom of the chat, **Turn** shows the latest token total. **Context** compares the paper's cumulative recorded usage with the model's full context window, so the ratio can exceed 100%. Select the eye icon for details.
 
 ### Explain figures and translate the paper
 
-- Open **Figure analysis** to see what each detected figure shows and where it appears in the PDF. Choose **Analyze figures** for existing papers if needed. A retry processes the pending figures.
+- Open **Figure analysis** to see what each detected figure shows and where it appears in the PDF.
 - Open **Full translation** and choose **Translate full paper**. The target language follows the interface language. The translation is organized by PDF page and retains the original figures and references.
 
 ### Export Markdown
